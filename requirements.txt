@@ -4,5 +4,5 @@ numpy
 plotly
 scikit-learn
 python-dotenv
-ollama
+groq
 duckduckgo_search

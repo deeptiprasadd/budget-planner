@@ -1,9 +1,28 @@
 import os
 from dotenv import load_dotenv
-import ollama
+from groq import Groq
+import streamlit as st
 
-# Load environment variables (not strictly needed for local Ollama but good practice)
+# Load environment variables (useful for local development)
 load_dotenv()
+
+def get_groq_client():
+    """Initializes the Groq client using Streamlit secrets or environment variables."""
+    api_key = None
+    try:
+        # Try to get API key from Streamlit secrets (for cloud deployment)
+        api_key = st.secrets.get("GROQ_API_KEY")
+    except Exception:
+        pass
+        
+    if not api_key:
+        # Fallback to local environment variable
+        api_key = os.getenv("GROQ_API_KEY")
+        
+    if not api_key:
+        return None
+        
+    return Groq(api_key=api_key)
 
 
 def build_context(data):
@@ -85,10 +104,16 @@ def ask(context, question, history):
     # Append the latest user query
     messages.append({"role": "user", "content": question})
 
-    # Call the local Llama model via Ollama
-    response = ollama.chat(
-        model="llama3.2:3b",
-        messages=messages
-    )
+    client = get_groq_client()
+    if not client:
+        return "Error: GROQ_API_KEY is missing. Please add it to Streamlit secrets or your .env file."
 
-    return response["message"]["content"]
+    try:
+        # Call the Llama 3 model via Groq API
+        chat_completion = client.chat.completions.create(
+            messages=messages,
+            model="llama3-8b-8192", # Using a fast Groq model
+        )
+        return chat_completion.choices[0].message.content
+    except Exception as e:
+        return f"Error communicating with AI: {str(e)}"
