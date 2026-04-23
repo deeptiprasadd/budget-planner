@@ -112,7 +112,7 @@ def ask(context, question, history):
         # Call the Llama 3 model via Groq API
         chat_completion = client.chat.completions.create(
             messages=messages,
-            model="llama3-8b-8192", # Using a fast Groq model
+            model="llama-3.1-8b-instant", # Using a fast Groq model
         )
         return chat_completion.choices[0].message.content
     except Exception as e:
